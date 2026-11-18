@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forest Carbon Explorer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="dashboard.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <span class="wordmark">Tinkering Club <span>/</span> Forest Carbon Project</span>
+      <h1>Forest Carbon Explorer</h1>
+      <p>Waldstruktur und CO₂-Bilanz für 25 europäische Modellländer</p>
+    </div>
+  </header>
+  <main>
+    <p id="load-status" role="status">Dashboard-Daten werden geladen …</p>
+    <div id="dashboard" hidden>
+      <div class="toolbar">
+        <label>Region <select id="country"></select></label>
+        <span class="scenario">EU-CBM-HAT · Reference</span>
+      </div>
+      <section aria-labelledby="age-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="age-title">Waldstruktur nach Alter</h2>
+            <p>Modellbestände in 10-Jahres-Klassen</p>
+          </div>
+          <div class="filters">
+            <label>Modelljahr <select id="year"></select></label>
+            <label>Bestandsmaß <select id="stock">
+              <option value="volume">Holzvolumen (mit Rinde)</option>
+              <option value="biomass">Lebende Biomasse (Kohlenstoff)</option>
+            </select></label>
+          </div>
+        </div>
+        <div class="age-grid">
+          <figure><figcaption>Stock <span id="stock-unit"></span></figcaption><div id="stock-plot" class="plot"></div></figure>
+          <figure><figcaption>Stock / ha <span id="density-unit"></span></figcaption><div id="density-plot" class="plot"></div></figure>
+          <figure><figcaption>Area <span>Mio. ha</span></figcaption><div id="area-plot" class="plot"></div></figure>
+        </div>
+      </section>
+      <section aria-labelledby="sink-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="sink-title">CO₂-Sink im Zeitverlauf</h2>
+            <p>Negative Werte zeigen eine Nettoaufnahme von CO₂.</p>
+          </div>
+          <div class="filters">
+            <label>Bilanzumfang <select id="scope">
+              <option value="biomass">Lebende Biomasse</option>
+              <option value="total">Waldland gesamt (4.A)</option>
+            </select></label>
+            <label id="edition-field" hidden>EEA-Fassung <select id="edition"></select></label>
+          </div>
+        </div>
+        <figure class="sink-card">
+          <figcaption>Sink <span>Mt CO₂ pro Jahr</span></figcaption>
+          <ul id="legend" class="legend" aria-label="Datenreihen"></ul>
+          <div id="sink-plot" class="plot"></div>
+          <p class="chart-note" id="sink-note"></p>
+        </figure>
+      </section>
+      <details class="sources">
+        <summary>Datenquellen und EEA-Fassungen</summary>
+        <p><a id="reference-link">EU-CBM-HAT · aggregierte Ausgabe des Referenzlaufs</a></p>
+        <p>Historische Biomassewerte stammen aus <code>eu_cbm_data_open/common/crf_data.csv</code>. Der EEA-Katalog führt die eingelesene 2026er CSV als Version 2.1.</p>
+        <ul id="source-list"></ul>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
