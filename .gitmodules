@@ -1,0 +1,6 @@
+[submodule "forest-carbon-project/eu_cbm_hat"]
+	path = forest-carbon-project/eu_cbm_hat
+	url = https://gitlab.com/bioeconomy/eu_cbm/eu_cbm_hat.git
+[submodule "forest-carbon-project/eu_cbm_data_open"]
+	path = forest-carbon-project/eu_cbm_data_open
+	url = https://gitlab.com/bioeconomy/eu_cbm/eu_cbm_data_open.git
