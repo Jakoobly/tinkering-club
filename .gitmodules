@@ -4,3 +4,9 @@
 [submodule "forest-carbon-project/eu_cbm_data_open"]
 	path = forest-carbon-project/eu_cbm_data_open
 	url = https://gitlab.com/bioeconomy/eu_cbm/eu_cbm_data_open.git
+[submodule "analyse_open_data"]
+	path = analyse_open_data
+	url = https://aidaho-edu.uni-hohenheim.de/gitlab/modellierung/analyse_open_data.git
+[submodule "aidaho_xmas26"]
+	path = aidaho_xmas26
+	url = https://aidaho-edu.uni-hohenheim.de/gitlab/jbleher/aidaho_xmas26.git
