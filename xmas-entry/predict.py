@@ -110,7 +110,9 @@ def main():
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--output", type=Path, default=Path("predictions.csv"))
     parser.add_argument(
-        "--model", choices=("spatial", "straight", "graph", "boosted", "transport"), default="spatial"
+        "--model",
+        choices=("spatial", "straight", "graph", "boosted", "transport", "track", "split-arrival"),
+        default="spatial",
     )
     parser.add_argument(
         "--development-only", action="store_true",
@@ -136,6 +138,12 @@ def main():
             from src.spatial import spatial_probabilities
 
             probabilities = spatial_probabilities(position, velocity, centres, radii, outcomes)
+        elif args.model in ("track", "split-arrival"):
+            from src.refinements import refined_probabilities
+
+            probabilities = refined_probabilities(
+                position, velocity, centres, radii, covariance, outcomes, args.model
+            )
         else:
             from src.candidates import candidate_probabilities
 

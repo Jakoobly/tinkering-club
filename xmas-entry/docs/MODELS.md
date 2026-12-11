@@ -39,3 +39,18 @@ Pop-Location
 ```
 
 The map uses the refitted `predictions.csv` in the entry folder. Its three examples are selected from sleighs without released outcomes.
+
+## Trajectory and arrival refinements
+
+| Model | Primary development Brier ↓ | Repeat development Brier ↓ |
+| --- | ---: | ---: |
+| Submitted spatial model, fixed | 0.23849 | 0.23760 |
+| Stochastic transport, fixed | 0.23427 | 0.23492 |
+| Projected trajectories, nested | 0.23324 | 0.23450 |
+| Separate arrival and destination, nested | 0.23476 | 0.23292 |
+
+`track` adds the positions predicted after three and seven minutes to the neighbour comparison. `split-arrival` estimates whether a sleigh will arrive, then estimates its destination conditional on arrival. Run `python -B -m validation.refinements` from `xmas-entry` to reproduce the comparison. Both models are available via `predict.py --model`.
+
+The paired primary-development difference for the nested trajectory candidate versus the submitted model is −0.00525 with a 95% bootstrap interval of [−0.01014, −0.00096]. The two fold assignments reuse the same 360 cases. The separate replacement candidate freezes `track` with a 5 km scale for projected positions before scoring it on the previously used 120-case benchmark. Its fixed development scores were 0.23251 and 0.23398.
+
+The frozen trajectory model scored 0.22379722 on the reused benchmark, compared with 0.22344928 for the first entry. The candidate ZIP uses the model refitted on all 480 labels and passed the official offline checker. [Archived submissions](../submissions/README.md)
