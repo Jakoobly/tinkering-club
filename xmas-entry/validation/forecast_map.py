@@ -34,7 +34,7 @@ def forecasts(path, radar):
 
 
 def trace_flow(start, field, centres, radii):
-    """Draw the 0.95 km bandwidth path with the standard echo-lag correction."""
+    """Draw a representative path with the standard echo-lag correction."""
     points = [start]
     for _ in range(round(HORIZON / STEP)):
         current = points[-1][None, :]
@@ -47,7 +47,7 @@ def trace_flow(start, field, centres, radii):
     return np.array(points), len(radii)
 
 
-def examples(position, velocity, visible, probability, straight, centres, radii):
+def examples(position, velocity, visible, probability, straight, centres, radii, field):
     winning = probability.argmax(axis=1)
     maximum = probability.max(axis=1)
     hard = first_entry(position, position + HORIZON * velocity, centres, radii)
@@ -55,7 +55,6 @@ def examples(position, velocity, visible, probability, straight, centres, radii)
     eligible = visible & (stationary == len(radii)) & (np.abs(position[:, 0]) < 18.5)
     eligible &= np.abs(position[:, 1]) < 12.5
 
-    field = velocity_field(position, velocity, 0.95)
     disagreements = np.flatnonzero(
         eligible & (winning < len(radii)) & (maximum >= 0.8)
         & (hard == len(radii)) & (straight.argmax(axis=1) == len(radii))
@@ -198,13 +197,20 @@ def main():
     parser.add_argument("--predictions", type=Path, default=Path("predictions.csv"))
     parser.add_argument("--straight", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("forecast.png"))
+    parser.add_argument("--flow-field", choices=("kernel", "spline"), default="kernel")
     args = parser.parse_args()
     radar, flights, centres, radii = load_inputs(DATA)
     position, velocity, _ = reconstruct(radar, flights)
     probability, straight = (forecasts(path, radar) for path in (args.predictions, args.straight))
     labelled = {row["sleigh_id"] for row in read_rows(DATA / "calibration.csv")}
     visible = np.array([row["sleigh_id"] not in labelled for row in radar])
-    indices, route = examples(position, velocity, visible, probability, straight, centres, radii)
+    if args.flow_field == "spline":
+        from src.airflow import spline_velocity_field
+
+        field = spline_velocity_field(position, velocity)
+    else:
+        field = velocity_field(position, velocity, 0.95)
+    indices, route = examples(position, velocity, visible, probability, straight, centres, radii, field)
     draw_map(position, velocity, centres, radii, radar, probability, indices, route, straight, args.output)
     for index in indices:
         print(radar[index]["sleigh_id"], np.round(probability[index], 4), np.round(straight[index], 4))

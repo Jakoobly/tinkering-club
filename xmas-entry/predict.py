@@ -111,7 +111,10 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("predictions.csv"))
     parser.add_argument(
         "--model",
-        choices=("spatial", "straight", "graph", "boosted", "transport", "track", "split-arrival"),
+        choices=(
+            "spatial", "straight", "graph", "boosted", "transport", "track",
+            "split-arrival", "echo-ensemble", "spline-competing",
+        ),
         default="spatial",
     )
     parser.add_argument(
@@ -144,6 +147,14 @@ def main():
             probabilities = refined_probabilities(
                 position, velocity, centres, radii, covariance, outcomes, args.model
             )
+        elif args.model == "echo-ensemble":
+            from src.latent import echo_ensemble_probabilities
+
+            probabilities = echo_ensemble_probabilities(position, velocity, centres, radii, covariance, outcomes)
+        elif args.model == "spline-competing":
+            from src.competing import spline_competing_probabilities
+
+            probabilities = spline_competing_probabilities(position, velocity, centres, radii, covariance, outcomes)
         else:
             from src.candidates import candidate_probabilities
 

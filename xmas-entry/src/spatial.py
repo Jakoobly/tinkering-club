@@ -60,7 +60,7 @@ def feature_sets(position, velocity, centres, radii, straight):
     }
 
 
-def multinomial(train, target, test, penalty):
+def multinomial(train, target, test, penalty, *, brier_loss=False):
     mean = train.mean(axis=0)
     scale = train.std(axis=0)
     scale[scale == 0] = 1
@@ -71,9 +71,15 @@ def multinomial(train, target, test, penalty):
         weights = parameters.reshape(train.shape[1], target.shape[1])
         logits = train @ weights
         log_probabilities = logits - logsumexp(logits, axis=1, keepdims=True)
-        loss = -np.sum(target * log_probabilities) / len(train)
+        probabilities = np.exp(log_probabilities)
+        error = probabilities - target
+        if brier_loss:
+            loss = np.sum(error**2) / len(train)
+            error = 2 * probabilities * (error - np.sum(probabilities * error, axis=1, keepdims=True))
+        else:
+            loss = -np.sum(target * log_probabilities) / len(train)
         loss += penalty / 2 * np.sum(weights[1:]**2)
-        gradient = train.T @ (np.exp(log_probabilities) - target) / len(train)
+        gradient = train.T @ error / len(train)
         gradient[1:] += penalty * weights[1:]
         return loss, gradient.ravel()
 
